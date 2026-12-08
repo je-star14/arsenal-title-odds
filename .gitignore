@@ -1,0 +1,15 @@
+# Data (rebuilt by src/fetch_data.py)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Logs, backups, OS files
+*.log
+*.bak
+.Rhistory
+.DS_Store
+Thumbs.db
