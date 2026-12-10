@@ -19,6 +19,8 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import poisson
 
+from fpl_xg import add_fpl_xg
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 SEASONS = ["2022-23", "2023-24", "2024-25", "2025-26", "2026-27"]
@@ -34,9 +36,7 @@ def load_matches():
         fr.append(pd.read_csv(f, encoding="utf-8-sig").assign(Season=s))
     d = pd.concat(fr, ignore_index=True)
     d["Date"] = pd.to_datetime(d.Date, dayfirst=True)
-    for c in ["HxG", "AxG"]:
-        if c not in d:
-            d[c] = np.nan
+    d = add_fpl_xg(d, only="2026-27")
     d = d.sort_values(["Date", "HomeTeam"]).reset_index(drop=True)
     d["y"] = np.select([d.FTHG > d.FTAG, d.FTHG == d.FTAG], [0, 1], 2)
     return d

@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
+from fpl_xg import add_fpl_xg
+
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 
@@ -19,14 +21,18 @@ SEASONS = [("2023-24", "E0_2324.csv"), ("2024-25", "E0_2425.csv"),
            ("2025-26", "E0_2526.csv"), ("2026-27", "E0_2627.csv")]
 
 
-def load(n_seasons=3):
+def load(n_seasons=3, xg="fpl"):
     """Three seasons validated best (4 adds nothing; 2 is worse, partly because
-    promoted Ipswich then has no Premier League history)."""
+    promoted Ipswich then has no Premier League history).
+    xg: "fpl" (FPL xG for the current season, goals before), "fpl_all" (FPL xG for
+    every season) or "football-data" (its own xG, current season only)."""
     frames = []
     for season, f in SEASONS[-n_seasons:]:
         frames.append(pd.read_csv(RAW / f, encoding="utf-8-sig").assign(Season=season))
     d = pd.concat(frames, ignore_index=True)
     d["Date"] = pd.to_datetime(d["Date"], dayfirst=True)
+    if xg != "football-data":
+        d = add_fpl_xg(d, only="2026-27" if xg == "fpl" else None)
     return d.sort_values("Date").reset_index(drop=True)
 
 
@@ -97,11 +103,13 @@ def table(played, teams):
     return pts, gd, gf
 
 
-def simulate(m, played, n_sims=50_000, seed=7):
+def simulate(m, played, n_sims=50_000, seed=7, grid=None):
     """Simulate every unplayed fixture. Returns (teams, final points, title-winner index per sim).
 
     Same seed -> same simulated future, so scenarios that differ only in past
     results are compared on identical futures (common random numbers).
+    grid: optional function (home rate, away rate) -> scoreline probabilities, used
+    instead of independent Poisson (see dixon_coles.py).
     """
     teams = sorted(set(played.HomeTeam) | set(played.AwayTeam))
     idx = {t: i for i, t in enumerate(teams)}
@@ -110,8 +118,13 @@ def simulate(m, played, n_sims=50_000, seed=7):
     pts0, gd0, gf0 = table(played, teams)
     rng = np.random.default_rng(seed)
     lam = np.array([rates(m, x, y) for x, y in fixtures])
-    gh = rng.poisson(lam[:, 0], size=(n_sims, len(fixtures)))
-    ga = rng.poisson(lam[:, 1], size=(n_sims, len(fixtures)))
+    if grid is None:
+        gh = rng.poisson(lam[:, 0], size=(n_sims, len(fixtures)))
+        ga = rng.poisson(lam[:, 1], size=(n_sims, len(fixtures)))
+    else:
+        gs = [grid(*r) for r in lam]
+        cells = np.column_stack([rng.choice(g.size, n_sims, p=g.ravel()) for g in gs])
+        gh, ga = np.divmod(cells, gs[0].shape[1])
     hi = np.array([idx[x] for x, _ in fixtures]); ai = np.array([idx[y] for _, y in fixtures])
     n = len(teams)
     pts = np.tile(pts0, (n_sims, 1)); gd = np.tile(gd0, (n_sims, 1)); gf = np.tile(gf0, (n_sims, 1))

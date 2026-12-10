@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from dixon_coles import score_grid
 from model import fit, outcome_probs, rates, simulate, table
 
 TEAMS = ["A", "B", "C", "D"]
@@ -72,3 +73,12 @@ def test_extra_win_raises_title_chance(fitted):
     t, _, w0, _ = simulate(fitted, played, n_sims=5000, seed=7)
     _, _, w1, _ = simulate(fitted, flipped, n_sims=5000, seed=7)
     assert np.mean(w1 == t.index(team)) >= np.mean(w0 == t.index(team))
+
+
+def test_dixon_coles_grid_matches_poisson_at_zero_and_adds_draws_when_rho_is_negative():
+    home, draw, away = outcome_probs(1.5, 1.1)
+    g0, g1 = score_grid(1.5, 1.1), score_grid(1.5, 1.1, rho=-0.1)
+    assert g0.sum() == pytest.approx(1) and g1.sum() == pytest.approx(1)
+    assert np.trace(g0) == pytest.approx(draw, abs=1e-6)
+    assert np.tril(g0, -1).sum() == pytest.approx(home, abs=1e-6)
+    assert np.trace(g1) > np.trace(g0)

@@ -1,10 +1,10 @@
 scenario,fixtures_left,arsenal_pts_now,city_pts_now,arsenal_title_%,city_title_%,arsenal_exp_final_pts,city_exp_final_pts
-Before Newcastle (21 Nov),280,27,21,78.5,15.4,82.9,73.5
-Actual (now),240,31,27,72.2,20.8,78.9,72.2
-"If Arsenal won the 3 (NEW, MCI, TOT)",240,37,26,92.0,6.0,84.9,71.2
-If Arsenal won all 4 (incl. Brentford),240,39,26,95.1,3.8,86.9,71.2
-If Arsenal won only Newcastle 2-2,240,33,27,79.8,15.5,80.9,72.2
-If Arsenal won only Man City 2-2,240,33,26,82.2,12.8,80.9,71.2
-If Arsenal won only Tottenham 1-1,240,33,27,79.8,15.5,80.9,72.2
-If Arsenal won only Brentford 1-1,240,33,27,79.9,15.5,80.9,72.2
-"Sensitivity: won the 3, ratings refit",240,37,26,93.1,5.3,85.4,71.0
+Before Newcastle (21 Nov),280,27,21,78.8,14.8,82.9,73.3
+Actual (now),240,31,27,73.0,20.1,78.9,72.0
+"If Arsenal won the 3 (NEW, MCI, TOT)",240,37,26,92.3,5.8,84.9,71.0
+If Arsenal won all 4 (incl. Brentford),240,39,26,95.2,3.7,86.9,71.0
+If Arsenal won only Newcastle 2-2,240,33,27,80.4,14.9,80.9,72.0
+If Arsenal won only Man City 2-2,240,33,26,82.7,12.3,80.9,71.0
+If Arsenal won only Tottenham 1-1,240,33,27,80.4,14.9,80.9,72.0
+If Arsenal won only Brentford 1-1,240,33,27,80.5,14.9,80.9,72.0
+"Sensitivity: won the 3, ratings refit",240,37,26,93.1,5.1,85.4,70.9

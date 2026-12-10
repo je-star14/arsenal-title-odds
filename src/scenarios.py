@@ -3,14 +3,26 @@
 Ratings come from the real results (settings chosen in validate.py). The
 counterfactuals change only the past results (each draw becomes a one-goal
 Arsenal win), so every scenario is simulated on the same 50,000 futures.
+
+    python src/scenarios.py          published settings
+    python src/scenarios.py --tuned  settings from tune.py, separate output file
+    python src/scenarios.py --dixon-coles  published settings plus the low-score correction
+    python src/scenarios.py --football-data-xg  published settings, football-data's own xG
+    python src/scenarios.py --xg-all            FPL xG for all three seasons, not just this one
 """
+import sys
+
 import numpy as np
 import pandas as pd
+from dixon_coles import fit_rho, score_grid
 from model import load, fit, simulate
 
-XI, XG_W, RIDGE = 0.002, 0.5, 2.0
+TUNED, DC = "--tuned" in sys.argv, "--dixon-coles" in sys.argv
+FD, XG_ALL = "--football-data-xg" in sys.argv, "--xg-all" in sys.argv
+SUFFIX = "_tuned" * TUNED + "_dixon_coles" * DC + "_football_data_xg" * FD + "_xg_all" * XG_ALL
+XI, XG_W, RIDGE = (0.004, 1.0, 2.0) if TUNED else (0.002, 0.5, 2.0)
 NOW = pd.Timestamp("2026-12-07")
-d = load()
+d = load(xg="football-data" if FD else "fpl_all" if XG_ALL else "fpl")
 season = d[d.Season == "2026-27"].copy()
 
 GAMES = {  # (home, away): Arsenal one-goal win replacing the draw
@@ -32,7 +44,8 @@ def flip(df, names):
 
 
 def run(label, played, m):
-    teams, pts, win, nfix = simulate(m, played)
+    grid = (lambda lh, la: score_grid(lh, la, m["rho"])) if DC else None
+    teams, pts, win, nfix = simulate(m, played, grid=grid)
     ars, mci = teams.index("Arsenal"), teams.index("Man City")
     return {"scenario": label, "fixtures_left": nfix,
             "arsenal_pts_now": int(played.query("HomeTeam=='Arsenal'|AwayTeam=='Arsenal'").pipe(_pts, "Arsenal")),
@@ -49,8 +62,18 @@ def _pts(g, t):
 
 
 before = pd.Timestamp("2026-11-21")
-m_before = fit(d, before, XI, XG_W, RIDGE)
-m_now = fit(d, NOW, XI, XG_W, RIDGE)
+
+
+def ratings(df, ref):
+    m = fit(df, ref, XI, XG_W, RIDGE)
+    if DC:
+        m["rho"] = fit_rho(df, ref, m, XI)
+    return m
+
+
+m_before, m_now = ratings(d, before), ratings(d, NOW)
+if DC:
+    print("rho before / now:", round(m_before["rho"], 3), round(m_now["rho"], 3))
 
 three = ["Newcastle 2-2", "Man City 2-2", "Tottenham 1-1"]
 four = three + ["Brentford 1-1"]
@@ -65,12 +88,12 @@ for nm in four:
 
 # sensitivity: let the ratings react to the counterfactual results too
 d3 = pd.concat([d[d.Season != "2026-27"], flip(season, three)])
-rows.append(run("Sensitivity: won the 3, ratings refit", flip(season, three), fit(d3, NOW, XI, XG_W, RIDGE)))
+rows.append(run("Sensitivity: won the 3, ratings refit", flip(season, three), ratings(d3, NOW)))
 
 out = pd.DataFrame(rows).round(1)
 pd.set_option("display.width", 200)
 print(out.to_string(index=False))
-out.to_csv(__file__.replace("scenarios.py", "../outputs/title_scenarios.csv"), index=False)
+out.to_csv(__file__.replace("scenarios.py", f"../outputs/title_scenarios{SUFFIX}.csv"), index=False)
 
 r = pd.DataFrame({"team": m_now["teams"], "attack": m_now["att"], "defence": m_now["def"]})
 r["net"] = r.attack + r.defence

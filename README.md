@@ -6,51 +6,89 @@
 
 ## Answer
 
-The four draws cut Arsenal's title chance from **95.1%** (if all four had been wins) to **72.2%** (actual, 7 Dec 2026). The Man City draw cost the most of any single game, because it was a six-pointer: a win would have given Arsenal two more points and taken one off their nearest challenger.
+The four draws cut Arsenal's title chance from **95.2%** (if all four had been wins) to **73.0%** (actual, 7 Dec 2026). The Man City draw cost the most of any single game, because it was a six-pointer: a win would have given Arsenal two more points and taken one off their nearest challenger.
 
 | Scenario (Arsenal title chance, 50,000 simulated seasons) | Arsenal | Man City | Points (Arsenal v City) |
 |---|---|---|---|
-| Before the Newcastle game (21 Nov) | 78.5% | 15.4% | 27 v 21 |
-| Actual, after four draws | 72.2% | 20.8% | 31 v 27 |
-| If Arsenal had won all four | 95.1% | 3.8% | 39 v 26 |
-| Won only Newcastle | 79.8% | 15.5% | 33 v 27 |
-| Won only Man City | 82.2% | 12.8% | 33 v 26 |
-| Won only Brentford | 79.9% | 15.5% | 33 v 27 |
-| Won only Tottenham | 79.8% | 15.5% | 33 v 27 |
+| Before the Newcastle game (21 Nov) | 78.8% | 14.8% | 27 v 21 |
+| Actual, after four draws | 73.0% | 20.1% | 31 v 27 |
+| If Arsenal had won all four | 95.2% | 3.7% | 39 v 26 |
+| Won only Newcastle | 80.4% | 14.9% | 33 v 27 |
+| Won only Man City | 82.7% | 12.3% | 33 v 26 |
+| Won only Brentford | 80.5% | 14.9% | 33 v 27 |
+| Won only Tottenham | 80.4% | 14.9% | 33 v 27 |
 
 Full output: [`outputs/title_scenarios.csv`](outputs/title_scenarios.csv).
 
-The single-game gains (+7.6 to +10.0 percentage points each) add up to more than the all-four gain (+22.9), because a title chance flattens as it nears 100%: each extra win buys less.
+The single-game gains (+7.4 to +9.7 percentage points each) add up to more than the all-four gain (+22.2), because a title chance flattens as it nears 100%: each extra win buys less.
 
 ## Data
 
-[football-data.co.uk](https://www.football-data.co.uk/) free Premier League CSVs: results, expected goals (xG) and bookmaker closing odds. The model uses the latest three seasons (2024-25 to 2026-27, up to 7 Dec 2026); three seasons validated better than two or four.
+- **Results and bookmaker closing odds:** [football-data.co.uk](https://www.football-data.co.uk/) free Premier League CSVs. The model uses the latest three seasons (2024-25 to 2026-27, up to 7 Dec 2026); three seasons validated better than two or four.
+- **Expected goals (xG):** Fantasy Premier League (FPL) player xG, added up by team ([`src/fpl_xg.py`](src/fpl_xg.py)). Providers use different xG models, so the project sticks to one. FPL also covers past seasons, which football-data does not. For 2026-27 the two agree almost exactly (correlation 0.997 on 280 team-matches).
 
 ## Approach
 
 - **Team ratings:** a time-weighted Poisson goals model (Maher type, with Dixon-Coles time decay). Each team gets an attack and a defence rating, plus one home advantage: log(goal rate) = intercept + home + attack(team) - defence(opponent). Matches are weighted by exp(-0.002 x days ago), a half-life of about a year. A ridge penalty (2.0) keeps the ratings identifiable and pulls teams with little Premier League data (promoted sides) towards average. For 2026-27 the target is a 50/50 blend of goals and xG, which is less noisy than goals alone; earlier seasons use goals.
-- **Choosing the settings:** rolling-origin validation on the 120 matches from 1 Sep 2026. Before each matchday the model is refitted on earlier matches only, and its home/draw/away probabilities are scored by log loss. 30 combinations of decay, xG weight and ridge were tried ([`outputs/validation.csv`](outputs/validation.csv)). The chosen model scored 1.0476, against 1.0537 for bookmaker closing odds and 1.0849 for a no-skill base rate.
+- **Choosing the settings:** rolling forecasts on the 120 matches from 1 Sep 2026. Before each matchday the model is refitted on earlier matches only, and its home/draw/away probabilities are scored by log loss (lower is better). 30 combinations of decay, xG weight and ridge were tried ([`outputs/validation.csv`](outputs/validation.csv)). Because those matches picked the settings, their score (1.0478) is not a fair measure of accuracy. The fair test is below.
 - **Season simulation:** every unplayed fixture (240 at 7 Dec) is simulated 50,000 times with Poisson scorelines and Premier League tie-breaks (points, goal difference, goals scored). Every scenario uses the same random futures (common random numbers), so differences between scenarios come only from the past results, not from simulation noise.
 - **What-ifs:** each draw is replaced by a one-goal Arsenal win, keeping today's ratings fixed, so the comparison measures the value of the points alone. "Before Newcastle" refits the ratings on matches before 21 Nov.
 
+## Fair test: original v tuned v Dixon-Coles
+
+[`src/dixon_coles.py`](src/dixon_coles.py), results in [`outputs/dixon_coles_test.csv`](outputs/dixon_coles_test.csv). Decay and ridge were tuned on 2024-25 only, then every version was scored on the 350 matches of 2025-26 from 1 September. No version had its settings picked on those matches, and every forecast uses only earlier matches. Goals only; the xG weight is tested separately below.
+
+| Model | Settings | Log loss, 2025-26 |
+|---|---|---|
+| Poisson (used here) | original: decay 0.002, ridge 2 | 1.0276 |
+| Poisson | tuned: decay 0.004, ridge 1 | 1.0276 |
+| Dixon-Coles | original | 1.0253 |
+| Dixon-Coles | tuned: decay 0.004, ridge 1 | 1.0256 |
+| Bookmaker closing odds | - | **1.0136** |
+
+- **Tuning did not help**, so the original settings stay.
+- **Dixon-Coles** adds one number that corrects the chances of 0-0, 1-0, 0-1 and 1-1. It was slightly better, but the gap (0.0022, standard error 0.0021) could be luck. It barely changes the answer: Arsenal 73.5% now and 95.5% with four wins, against 73.0% and 95.2% ([`outputs/title_scenarios_dixon_coles.csv`](outputs/title_scenarios_dixon_coles.csv)).
+- **A second tuning run** ([`src/tune.py`](src/tune.py)) used 2024-25 and 2025-26 for decay and ridge, and early 2026-27 for the xG weight. It chose decay 0.004, xG weight 1 and ridge 2, which gives 70.3% now and 94.3% with four wins ([`outputs/title_scenarios_tuned.csv`](outputs/title_scenarios_tuned.csv)). So the settings move the headline by a few points, and the story stays the same.
+
+## Fair test: how much should xG count?
+
+[`src/xg_test.py`](src/xg_test.py), results in [`outputs/xg_weight_test.csv`](outputs/xg_weight_test.csv). FPL xG for every season. It starts in gameweek 16 of 2022-23; earlier matches use goals.
+
+The published recipe (xG for the season being forecast, goals before that; decay 0.002, ridge 2) on the same 350 matches of 2025-26:
+
+| xG weight | Log loss, 2025-26 |
+|---|---|
+| 0 (goals only) | 1.0276 |
+| 0.25 | 1.0261 |
+| **0.5 (published)** | **1.0258** |
+| 0.75 | 1.0264 |
+| 1 (xG only) | 1.0281 |
+| Tuned on 2024-25: decay 0.012, xG weight 1, ridge 0.5 | 1.0377 |
+| Bookmaker closing odds | 1.0136 |
+
+- **The 50/50 mix stays.** It scored best here, but the gaps between weights are small enough to be luck, and 2024-25 preferred xG only. The test supports using a mix; it does not prove that 50% is the exact right number.
+- **Tuning on one season did not carry over.** The tuned settings were much better on 2024-25 (0.9658 against 0.9881) and worse on 2025-26. The first search stopped at the edge of its range, so it was widened and rerun; both versions lost to the published settings.
+- **Using xG for every past season** did not help either (1.0275 at 50/50). It would give 72.8% now and 95.2% with four wins ([`outputs/title_scenarios_xg_all.csv`](outputs/title_scenarios_xg_all.csv)).
+
 ## Checks and limitations
 
-- **Ratings held fixed:** a run of draws may also say something about how good Arsenal are right now. Letting the ratings react (refitting them on the what-if results) moves the three-game case (Newcastle, Man City, Tottenham) from 92.0% to 93.1%, so this choice moves the headline by about a point.
-- **Versus the betting market:** the settings were chosen on the same 2026-27 matches they are scored on, so the edge over the bookmakers is optimistic. On 2025-26 (350 matches) the bookmakers were better (1.0136 against 1.0276). "Roughly level with the market" is the fair summary.
+- **Ratings held fixed:** a run of draws may also say something about how good Arsenal are right now. Letting the ratings react (refitting them on the what-if results) moves the three-game case (Newcastle, Man City, Tottenham) from 92.3% to 93.1%, so this choice moves the headline by about a point.
+- **xG source:** using football-data's own xG for 2026-27 instead gives 72.2% now and 95.1% with four wins ([`outputs/title_scenarios_football_data_xg.csv`](outputs/title_scenarios_football_data_xg.csv)).
+- **Versus the betting market:** the bookmakers were better on 2025-26 (1.0136 against 1.0258). The model does not beat the market.
 - **Before v now** mixes two effects (four results and four weeks of updated ratings). Only the what-if comparisons isolate the points.
-- The model knows goals and chance quality, not injuries, transfers or fixture congestion.
+- **Probably a bit overconfident:** the model knows goals and chance quality, not injuries, transfers or fixture congestion, and it assumes every team stays as good as it is today for the rest of the season.
 
 ## Extra free data
 
-[`src/extras.py`](src/extras.py), results in [`outputs/extra_data_tests.csv`](outputs/extra_data_tests.csv). Any new weight was chosen on 2025-26 and scored once on 2026-27.
+[`src/extras.py`](src/extras.py), results in [`outputs/extra_data_tests.csv`](outputs/extra_data_tests.csv). Any new weight was chosen on 2025-26 and scored once on 2026-27. The base model's own settings were picked on those 2026-27 matches, so every score in this table is slightly flattering; read the gaps, not the levels, and treat them as provisional.
 
 | Added | Test log loss | vs base |
 |---|---|---|
-| Base model | 1.0476 | - |
-| Elo (ClubElo method, rebuilt from results) blended in | 1.0479 | no gain |
-| Transfermarkt squad value as the rating prior | 1.0533 | worse |
-| Market-odds ratings as the rating prior | 1.0476 | no gain |
-| FPL starting XI strength against the usual XI | 1.0385 | better |
+| Base model | 1.0478 | - |
+| Elo (ClubElo method, rebuilt from results) blended in | 1.0482 | no gain |
+| Transfermarkt squad value as the rating prior | 1.0535 | worse |
+| Market-odds ratings as the rating prior | 1.0479 | no gain |
+| FPL starting XI strength against the usual XI | 1.0387 | better |
 
 Line-ups are only known about an hour before kick-off, so they sharpen next-match forecasts but cannot change the season simulation. `extras.py` also needs Transfermarkt and FPL files in `data/raw/tm/` and `data/raw/fpl/`, which are not downloaded automatically.
 
@@ -59,11 +97,20 @@ Line-ups are only known about an hour before kick-off, so they sharpen next-matc
 ```
 pip install -r requirements.txt
 python src/fetch_data.py      # football-data.co.uk CSVs into data/raw/
+python src/fpl_xg.py          # FPL xG for every season into data/raw/fpl_xg.csv
 python src/validate.py        # settings grid, writes outputs/validation.csv
 python src/scenarios.py       # title chances, writes outputs/title_scenarios.csv
+python src/dixon_coles.py     # fair test (about 20 minutes), writes outputs/dixon_coles_test.csv
+python src/tune.py            # second tuning run, writes outputs/tuning.csv
+python src/scenarios.py --tuned         # title chances with the tuned settings
+python src/scenarios.py --dixon-coles   # title chances with the low-score correction
+python src/league_table.py    # title chances for all 20 teams
+python src/xg_test.py         # xG weight test (about 15 minutes), writes outputs/xg_weight_test.csv
+python src/scenarios.py --xg-all             # FPL xG for all three seasons
+python src/scenarios.py --football-data-xg   # football-data's own xG
 pytest -q tests               # model and simulator checks on synthetic data
 ```
 
 The 2026-27 file updates about twice a week. The results above use the file as of 7 Dec 2026; a fresh download includes later matches, so the numbers will move.
 
-Data: football-data.co.uk. Licence: MIT.
+Data: football-data.co.uk; Fantasy Premier League, with past seasons from the [vaastav archive](https://github.com/vaastav/Fantasy-Premier-League). Licence: MIT.
