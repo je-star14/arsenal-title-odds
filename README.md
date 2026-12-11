@@ -22,6 +22,18 @@ Full output: [`outputs/title_scenarios.csv`](outputs/title_scenarios.csv).
 
 The single-game gains (+7.4 to +9.7 percentage points each) add up to more than the all-four gain (+22.2), because a title chance flattens as it nears 100%: each extra win buys less.
 
+**Adding the wins back one at a time, in date order** (each step keeps the earlier wins; every other result, City's included, stays as it really was):
+
+| Step | Arsenal points | Arsenal | Man City | Gain for Arsenal |
+|---|---|---|---|---|
+| Actual, four draws | 31 | 73.0% | 20.1% | |
+| + beat Newcastle | 33 | 80.4% | 14.9% | +7.4 |
+| + beat Man City | 35 | 88.1% | 8.8% | +7.7 |
+| + beat Brentford | 37 | 92.3% | 5.8% | +4.2 |
+| + beat Tottenham | 39 | 95.2% | 3.7% | +2.9 |
+
+Each win adds 2 points (a win's 3 replaces the draw's 1). The City win is the biggest step even though it comes second: it also takes away the point City got from the draw, so City finish that what-if on 26, not 27.
+
 ## Data
 
 - **Results and bookmaker closing odds:** [football-data.co.uk](https://www.football-data.co.uk/) free Premier League CSVs. The model uses the latest three seasons (2024-25 to 2026-27, up to 7 Dec 2026); three seasons validated better than two or four.

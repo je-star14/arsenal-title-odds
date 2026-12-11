@@ -90,6 +90,11 @@ for nm in four:
 d3 = pd.concat([d[d.Season != "2026-27"], flip(season, three)])
 rows.append(run("Sensitivity: won the 3, ratings refit", flip(season, three), ratings(d3, NOW)))
 
+# running total in date order: win Newcastle, then Man City too, then Brentford too (all four is above)
+order = ["Newcastle 2-2", "Man City 2-2", "Brentford 1-1", "Tottenham 1-1"]
+for k in (2, 3):
+    rows.append(run("Running: won " + ", ".join(order[:k]), flip(season, order[:k]), m_now))
+
 out = pd.DataFrame(rows).round(1)
 pd.set_option("display.width", 200)
 print(out.to_string(index=False))
