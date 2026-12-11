@@ -70,11 +70,26 @@ The published recipe (xG for the season being forecast, goals before that; decay
 - **Tuning on one season did not carry over.** The tuned settings were much better on 2024-25 (0.9658 against 0.9881) and worse on 2025-26. The first search stopped at the edge of its range, so it was widened and rerun; both versions lost to the published settings.
 - **Using xG for every past season** did not help either (1.0275 at 50/50). It would give 72.8% now and 95.2% with four wins ([`outputs/title_scenarios_xg_all.csv`](outputs/title_scenarios_xg_all.csv)).
 
+## Fresh test: the frozen model on unseen seasons
+
+[`src/unseen_check.py`](src/unseen_check.py), results in [`outputs/unseen_season_check.csv`](outputs/unseen_season_check.csv). 2025-26 had been used for several comparisons above, so the model was frozen as published (decay 0.002, ridge 2, 50/50 FPL xG for the season being forecast) and scored once on two seasons that no setting was picked or scored on. The rule was written in the script before it ran. Same rolling forecasts from 1 September, three-season window (so 2020-21 and 2021-22 feed the ratings). "Typical chance" is exp(-log loss): the chance the forecast typically gave the actual result. Guessing a third each scores 1.0986 (33.3%).
+
+| Season | Matches | Model log loss | Bookmakers | Typical chance, model v bookmakers |
+|---|---|---|---|---|
+| **2023-24 (FPL xG for every match)** | 351 | **0.9360** | 0.9062 | 39.2% v 40.4% |
+| 2022-23 (FPL xG from gameweek 16 only) | 331 | 0.9912 | 0.9597 | 37.1% v 38.3% |
+| 2025-26 (used for the tests above) | 350 | 1.0258 | 1.0136 | 35.8% v 36.3% |
+
+- **It holds up against guessing** in every season. The raw scores differ mostly because some seasons are easier to predict: the bookmakers' scores move the same way.
+- **The fair comparison is the gap to the bookmakers.** It was about 1.2 points on both unseen seasons (0.030 and 0.031 in log loss, more than three standard errors each), against 0.4 on 2025-26. So 2025-26 made the model look closer to the market than it usually is. Across all three seasons it is about a point behind.
+- **xG helped on 2023-24** (0.9360 against 0.9400 with goals only), in line with 2025-26. 2022-23 has xG for only part of the season and barely moved (0.9912 against 0.9920).
+- **Dixon-Coles added nothing** on these seasons (0.9355 and 0.9924), so the plain model stays.
+
 ## Checks and limitations
 
 - **Ratings held fixed:** a run of draws may also say something about how good Arsenal are right now. Letting the ratings react (refitting them on the what-if results) moves the three-game case (Newcastle, Man City, Tottenham) from 92.3% to 93.1%, so this choice moves the headline by about a point.
 - **xG source:** using football-data's own xG for 2026-27 instead gives 72.2% now and 95.1% with four wins ([`outputs/title_scenarios_football_data_xg.csv`](outputs/title_scenarios_football_data_xg.csv)).
-- **Versus the betting market:** the bookmakers were better on 2025-26 (1.0136 against 1.0258). The model does not beat the market.
+- **Versus the betting market:** the bookmakers were better on 2025-26 (1.0136 against 1.0258) and on both unseen seasons (about 1.2 points of typical chance). The model does not beat the market.
 - **Before v now** mixes two effects (four results and four weeks of updated ratings). Only the what-if comparisons isolate the points.
 - **Probably a bit overconfident:** the model knows goals and chance quality, not injuries, transfers or fixture congestion, and it assumes every team stays as good as it is today for the rest of the season.
 
@@ -108,6 +123,7 @@ python src/league_table.py    # title chances for all 20 teams
 python src/xg_test.py         # xG weight test (about 15 minutes), writes outputs/xg_weight_test.csv
 python src/scenarios.py --xg-all             # FPL xG for all three seasons
 python src/scenarios.py --football-data-xg   # football-data's own xG
+python src/unseen_check.py    # frozen model on 2022-23 and 2023-24 (about 10 minutes)
 pytest -q tests               # model and simulator checks on synthetic data
 ```
 
