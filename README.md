@@ -34,6 +34,15 @@ Arsenal's chance is higher now than before the Newcastle game (78.8%) because th
 
 Each win adds 2 points (a win's 3 replaces the draw's 1). The City win also takes away the point City got from the draw, so City finish that what-if on 27, not 28. In this order it is not the biggest step, because Arsenal are already near the top by then and each extra win buys less; on its own (table above) it is worth the most.
 
+## Updates
+
+The same code is rerun as new results come in; only the data and the cut-off date change.
+
+| Version | Results up to | Arsenal now | If the four draws had been wins |
+|---|---|---|---|
+| [`v2026-12-07`](https://github.com/je-star14/arsenal-title-odds/tree/v2026-12-07) | 6 Dec 2026 (after the Tottenham draw) | 73.0% | 95.2% |
+| Current | 14 Dec 2026 (after Arsenal 4-1 Bournemouth) | 82.2% | 97.7% |
+
 ## Data
 
 - **Results and bookmaker closing odds:** [football-data.co.uk](https://www.football-data.co.uk/) free Premier League CSVs. The model uses the latest three seasons (2024-25 to 2026-27, up to 14 Dec 2026); three seasons validated better than two or four.
