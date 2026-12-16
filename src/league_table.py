@@ -6,7 +6,7 @@ import pandas as pd
 
 from model import fit, load, simulate, table
 
-NOW = pd.Timestamp("2026-12-07")
+NOW = pd.Timestamp("2026-12-15")   # day after the latest matches (14 Dec 2026)
 SETTINGS = {"published": (0.002, 0.5, 2.0), "tuned": (0.004, 1.0, 2.0)}
 
 d = load()

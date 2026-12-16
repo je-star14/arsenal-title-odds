@@ -21,7 +21,7 @@ TUNED, DC = "--tuned" in sys.argv, "--dixon-coles" in sys.argv
 FD, XG_ALL = "--football-data-xg" in sys.argv, "--xg-all" in sys.argv
 SUFFIX = "_tuned" * TUNED + "_dixon_coles" * DC + "_football_data_xg" * FD + "_xg_all" * XG_ALL
 XI, XG_W, RIDGE = (0.004, 1.0, 2.0) if TUNED else (0.002, 0.5, 2.0)
-NOW = pd.Timestamp("2026-12-07")
+NOW = pd.Timestamp("2026-12-15")   # day after the latest matches (14 Dec 2026)
 d = load(xg="football-data" if FD else "fpl_all" if XG_ALL else "fpl")
 season = d[d.Season == "2026-27"].copy()
 
