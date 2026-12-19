@@ -17,6 +17,7 @@ from scipy.optimize import minimize_scalar
 from scipy.stats import poisson
 
 from model import fit, rates
+from config import PUBLISHED
 from tune import OUT, RIDGES, XIS, load_all, market, season_data
 
 K = np.arange(13)
@@ -80,7 +81,7 @@ if __name__ == "__main__":
     d = load_all()
     (w1, t1), (w2, t2) = season_data(d, "2024-25"), season_data(d, "2025-26")
     grid = {s: losses_both(w1, t1, s[0], 0.0, s[1])[0] for s in itertools.product(XIS, RIDGES)}
-    old = (0.002, 2.0)
+    old = (PUBLISHED[0], PUBLISHED[2])   # decay, ridge
     base = losses_both(w2, t2, old[0], 0.0, old[1])
     rows = []
     for k, name in enumerate(("Poisson", "Dixon-Coles")):

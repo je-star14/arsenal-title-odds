@@ -5,10 +5,9 @@
 The 2026-27 file updates about twice a week, so a fresh download can include
 matches played after the results in outputs/ were made (7 Dec 2026).
 """
-from pathlib import Path
 from urllib.request import Request, urlopen
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+from config import RAW
 CODES = ["2223", "2324", "2425", "2526", "2627"]
 
 if __name__ == "__main__":

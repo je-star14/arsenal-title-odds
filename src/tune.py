@@ -9,22 +9,21 @@ season's matches before 1 Nov, with step 1's settings fixed.
 Step 3 (test): matches from 1 Nov 2026 pick nothing. They only score the result.
 """
 import itertools
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import model
 from fpl_xg import add_fpl_xg
+from config import OUT, PUBLISHED
 from model import fit, outcome_probs, rates
 
-OUT = Path(__file__).resolve().parents[1] / "outputs"
 ORDER = ["2022-23", "2023-24", "2024-25", "2025-26", "2026-27"]
 COLS = ["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "HxG", "AxG", "AvgCH", "AvgCD", "AvgCA"]
 XIS = [0.0, 0.0005, 0.001, 0.0015, 0.002, 0.003, 0.004, 0.006]
 RIDGES = [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0]
 XGW = [0.0, 0.25, 0.5, 0.75, 1.0]
-OLD = (0.002, 0.5, 2.0)
+OLD = PUBLISHED
 SPLIT = pd.Timestamp("2026-11-01")
 
 

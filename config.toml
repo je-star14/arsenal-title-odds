@@ -1,0 +1,25 @@
+# Settings for the whole project. Change a value here, not inside the scripts.
+# Read by src/config.py (Python's built-in tomllib, no extra package).
+
+[forecast]
+date = "2026-12-15"          # ratings and title chances use matches before this date (latest: 14 Dec 2026)
+current_season = "2026-27"
+
+# Model settings: time decay per day (xi), weight on xG in the target, ridge penalty.
+[settings.published]         # the published model, frozen for the unseen-season check
+decay = 0.002
+xg_weight = 0.5
+ridge = 2.0
+
+[settings.tuned]             # second tuning run (src/tune.py), used with --tuned
+decay = 0.004
+xg_weight = 1.0
+ridge = 2.0
+
+[simulation]
+n_sims = 50000               # simulated seasons
+seed = 7                     # same seed = same simulated futures across scenarios
+
+[paths]
+raw = "data/raw"
+outputs = "outputs"

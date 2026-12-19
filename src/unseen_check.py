@@ -27,8 +27,10 @@ from fpl_xg import add_fpl_xg
 from tune import COLS, OUT, market
 
 ORDER = ["2020-21", "2021-22", "2022-23", "2023-24"]
-FROZEN = (0.002, 2.0)
-XG_WEIGHT = 0.5
+from config import PUBLISHED
+
+FROZEN = (PUBLISHED[0], PUBLISHED[2])   # decay, ridge
+XG_WEIGHT = PUBLISHED[1]
 
 
 def code(s):

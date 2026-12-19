@@ -12,7 +12,6 @@ Candidates, each compared with the base model:
      the free stand-in for pre-season title odds.
   4. FPL starting line-ups: how strong today's XI is against the team's usual XI.
 """
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -21,10 +20,9 @@ from scipy.stats import poisson
 
 from fpl_xg import add_fpl_xg
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw"
+from config import PUBLISHED, RAW, ROOT
 SEASONS = ["2022-23", "2023-24", "2024-25", "2025-26", "2026-27"]
-XI, XG_W, RIDGE = 0.002, 0.5, 2.0
+XI, XG_W, RIDGE = PUBLISHED
 TUNE, TEST = "2025-26", "2026-27"
 
 

@@ -10,16 +10,15 @@ earlier matches are left blank and the model uses goals for them.
     python src/fpl_xg.py    writes data/raw/fpl_xg.csv
 """
 import json
-from pathlib import Path
 from urllib.request import Request, urlopen
 
 import numpy as np
 import pandas as pd
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+from config import CURRENT_SEASON, RAW
 ARCHIVE = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/{}/gws/merged_gw.csv"
 API = "https://fantasy.premierleague.com/api/"
-PAST, CURRENT = ["2022-23", "2023-24", "2024-25", "2025-26"], "2026-27"
+PAST, CURRENT = ["2022-23", "2023-24", "2024-25", "2025-26"], CURRENT_SEASON
 NAMES = {"Man Utd": "Man United", "Spurs": "Tottenham", "Sheffield Utd": "Sheffield United",
          "Coventry City": "Coventry", "Hull City": "Hull", "Ipswich Town": "Ipswich"}
 
