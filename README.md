@@ -131,7 +131,7 @@ Line-ups are only known about an hour before kick-off, so they sharpen next-matc
 ## How to run
 
 ```
-pip install -r requirements.txt
+pip install -r requirements-lock.txt   # exact versions (requirements.txt lists the minimums)
 python src/fetch_data.py      # football-data.co.uk CSVs into data/raw/
 python src/fpl_xg.py          # FPL xG for every season into data/raw/fpl_xg.csv
 python src/validate.py        # settings grid, writes outputs/validation.csv
@@ -145,8 +145,10 @@ python src/xg_test.py         # xG weight test (about 15 minutes), writes output
 python src/scenarios.py --xg-all             # FPL xG for all three seasons
 python src/scenarios.py --football-data-xg   # football-data's own xG
 python src/unseen_check.py    # frozen model on 2022-23 and 2023-24 (about 10 minutes)
-pytest -q tests               # model and simulator checks on synthetic data
+pytest -q tests               # model, simulator and config checks
 ```
+
+**Settings** live in `config.toml`: the forecast date and current season, the published and tuned model settings (decay, xG weight, ridge), the number of simulated seasons and the seed, and the data and output folders. `src/config.py` reads it and every script takes its settings from there, so the published settings are written once rather than in six scripts. The search grids in `validate.py`, `tune.py` and `xg_test.py` stay in those scripts, because they define each experiment. `tests/test_config.py` checks the file loads and its values make sense.
 
 The 2026-27 file updates about twice a week. The results above use the file as of 16 Dec 2026 (matches to 14 Dec); a fresh download includes later matches, so the numbers will move.
 

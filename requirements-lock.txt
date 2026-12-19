@@ -1,0 +1,14 @@
+# Exact versions this project was run and tested with (Python 3.11).
+# Built by installing requirements.txt in a clean virtual environment and running pip freeze.
+# Install with: pip install -r requirements-lock.txt
+colorama==0.4.6 ; sys_platform == "win32"
+iniconfig==2.3.1
+numpy==2.4.6
+packaging==26.4
+pandas==3.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+python-dateutil==4.0.0
+scipy==1.17.1
+tzdata==2026.6

@@ -15,12 +15,13 @@ import numpy as np
 import pandas as pd
 
 from fpl_xg import add_fpl_xg
+from config import PUBLISHED
 from tune import OUT, load_all, losses, market, season_data
 
 XIS = [0.0005, 0.001, 0.002, 0.003, 0.004, 0.006, 0.008, 0.012, 0.016, 0.024]
 RIDGES = [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0]
 XGW = [0.0, 0.25, 0.5, 0.75, 1.0]
-OLD = (0.002, 2.0)
+OLD = (PUBLISHED[0], PUBLISHED[2])   # decay, ridge
 
 
 def data(season, recipe):

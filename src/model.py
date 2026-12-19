@@ -6,7 +6,6 @@ log(away goals rate) = mu        + attack[away] - defence[home]
 Matches are weighted by exp(-xi * days_ago); a small ridge penalty keeps
 ratings identifiable and shrinks teams with few matches toward average.
 """
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,7 +13,7 @@ from scipy.optimize import minimize
 
 from fpl_xg import add_fpl_xg
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+from config import N_SIMS, RAW, SEED
 
 
 SEASONS = [("2023-24", "E0_2324.csv"), ("2024-25", "E0_2425.csv"),
@@ -103,7 +102,7 @@ def table(played, teams):
     return pts, gd, gf
 
 
-def simulate(m, played, n_sims=50_000, seed=7, grid=None):
+def simulate(m, played, n_sims=N_SIMS, seed=SEED, grid=None):
     """Simulate every unplayed fixture. Returns (teams, final points, title-winner index per sim).
 
     Same seed -> same simulated future, so scenarios that differ only in past
